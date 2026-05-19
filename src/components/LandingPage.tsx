@@ -25,13 +25,13 @@ const LandingPage = () => {
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape' && mobileMenuOpen) setMobileMenuOpen(false);
+      if (e.key === "Escape" && mobileMenuOpen) setMobileMenuOpen(false);
     }
     if (mobileMenuOpen) {
       requestAnimationFrame(() => firstLinkRef.current?.focus());
-      window.addEventListener('keydown', onKey);
+      window.addEventListener("keydown", onKey);
     }
-    return () => window.removeEventListener('keydown', onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, [mobileMenuOpen]);
 
   return (
@@ -58,10 +58,20 @@ const LandingPage = () => {
               type="button"
               onClick={() => setMobileMenuOpen?.((open: boolean) => !open)}
               className="inline-flex items-center justify-center rounded-full border border-white/15 bg-white/5 p-3 text-white transition-colors hover:bg-white/10 md:hidden"
-              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             >
-              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              <svg
+                className="h-5 w-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+              >
+                <path
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
               </svg>
             </button>
             <div className="hidden md:flex items-center space-x-8">
@@ -88,18 +98,18 @@ const LandingPage = () => {
         role="dialog"
         aria-modal="true"
         className={`fixed inset-0 z-50 md:hidden pointer-events-none transition-all duration-300 ${
-          mobileMenuOpen ? 'pointer-events-auto' : ''
+          mobileMenuOpen ? "pointer-events-auto" : ""
         }`}
       >
         <div
           onClick={() => setMobileMenuOpen(false)}
           className={`absolute inset-0 bg-slate-950/75 backdrop-blur-md transition-opacity duration-300 ${
-            mobileMenuOpen ? 'opacity-100' : 'opacity-0'
+            mobileMenuOpen ? "opacity-100" : "opacity-0"
           }`}
         />
         <div
           className={`absolute top-0 left-0 right-0 h-full transform transition-transform duration-300 ${
-            mobileMenuOpen ? 'translate-y-0' : '-translate-y-full'
+            mobileMenuOpen ? "translate-y-0" : "-translate-y-full"
           }`}
           onClick={(e) => e.stopPropagation()}
         >
@@ -114,7 +124,9 @@ const LandingPage = () => {
                   <span className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
                     Chanakya AI
                   </span>
-                  <div className="text-xs text-cyan-300 font-medium">Future of Education</div>
+                  <div className="text-xs text-cyan-300 font-medium">
+                    Future of Education
+                  </div>
                 </div>
               </div>
               <button
@@ -123,8 +135,18 @@ const LandingPage = () => {
                 className="inline-flex items-center justify-center rounded-full border border-white/15 bg-white/5 p-2 text-white transition-colors hover:bg-white/10"
                 aria-label="Close menu"
               >
-                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <path strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                <svg
+                  className="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 </svg>
               </button>
             </div>
@@ -203,16 +225,28 @@ const LandingPage = () => {
             {/* Stats */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 max-w-4xl mx-auto">
               <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-white/10 text-center">
-                <div className="text-2xl sm:text-3xl font-bold text-cyan-400 mb-1">95%</div>
-                <div className="text-gray-300 text-sm sm:text-base">Faster Evaluation</div>
+                <div className="text-2xl sm:text-3xl font-bold text-cyan-400 mb-1">
+                  95%
+                </div>
+                <div className="text-gray-300 text-sm sm:text-base">
+                  Faster Evaluation
+                </div>
               </div>
               <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-white/10 text-center">
-                <div className="text-2xl sm:text-3xl font-bold text-purple-400 mb-1">100%</div>
-                <div className="text-gray-300 text-sm sm:text-base">Bias-Free Grading</div>
+                <div className="text-2xl sm:text-3xl font-bold text-purple-400 mb-1">
+                  100%
+                </div>
+                <div className="text-gray-300 text-sm sm:text-base">
+                  Bias-Free Grading
+                </div>
               </div>
               <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-white/10 text-center">
-                <div className="text-2xl sm:text-3xl font-bold text-green-400 mb-1">∞</div>
-                <div className="text-gray-300 text-sm sm:text-base">Scalable Solution</div>
+                <div className="text-2xl sm:text-3xl font-bold text-green-400 mb-1">
+                  ∞
+                </div>
+                <div className="text-gray-300 text-sm sm:text-base">
+                  Scalable Solution
+                </div>
               </div>
             </div>
           </div>
