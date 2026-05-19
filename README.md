@@ -102,8 +102,8 @@ With adjustable strictness levels, institutions can decide how lenient or strict
 1. Clone this repo
 
    ```bash
-   git clone https://github.com/your-repo/chanakya-ai.git
-   cd chanakya-ai
+   git clone https://github.com/your-repo/chanakya_ai.git
+   cd chanakya_ai
    ```
 2. Install dependencies
 
