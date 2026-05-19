@@ -1,183 +1,181 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Brain, ArrowLeft, CheckCircle, ArrowRight, AlertCircle, FileText, Link2, Settings, Zap, Eye } from 'lucide-react';
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import ConfirmDiscardLink from "./ConfirmDiscardLink";
+import WorkflowHeader from "./WorkflowHeader";
+import WorkflowProgress from "./WorkflowProgress";
+import {
+  Brain,
+  ArrowLeft,
+  CheckCircle,
+  ArrowRight,
+  AlertCircle,
+  FileText,
+  Link2,
+  Settings,
+  Zap,
+  Eye,
+} from "lucide-react";
+import { useWorkflowContext } from "../context/WorkflowContext";
 
 const Phase3ReviewConfirmation = () => {
   const navigate = useNavigate();
   const [isConfirmed, setIsConfirmed] = useState(false);
+  const {
+    phase1SyllabusFile,
+    phase1QuestionFile,
+    phase1Strictness,
+    phase1ReferenceLinks,
+    phase2AnswerFiles,
+  } = useWorkflowContext();
 
-  // Dummy data representing what was uploaded in previous phases
-  const reviewData = {
-    syllabus: { name: 'Computer Science Syllabus 2024.pdf', size: '2.4 MB' },
-    questionPaper: { name: 'Sample Questions - Data Structures.pdf', size: '1.8 MB' },
-    referenceLinks: [
-      'https://www.geeksforgeeks.org/data-structures/',
-      'https://www.tutorialspoint.com/data_structures_algorithms/'
-    ],
-    strictness: 'Medium',
-    answerSheets: [
-      { name: 'Student_001_Answer.pdf', size: '3.2 MB' },
-      { name: 'Student_002_Answer.pdf', size: '2.9 MB' },
-      { name: 'Student_003_Answer.pdf', size: '3.5 MB' }
-    ]
+  // Format file size
+  const formatFileSize = (bytes: number): string => {
+    const kb = bytes / 1024;
+    const mb = kb / 1024;
+    return mb > 1 ? `${mb.toFixed(1)} MB` : `${kb.toFixed(1)} KB`;
+  };
+
+  // Get strictness label
+  const getStrictnessLabel = (strictness: string): string => {
+    const labels: { [key: string]: string } = {
+      strict: "Strict",
+      medium: "Medium",
+      lenient: "Lenient",
+    };
+    return labels[strictness] || strictness;
   };
 
   const handleProceedToEvaluation = () => {
     if (isConfirmed) {
-      navigate('/workflow/phase4');
+      navigate("/workflow/phase4");
     }
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
-      {/* Navigation */}
-      <nav className="bg-black/20 backdrop-blur-lg border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-20">
-            <Link to="/" className="flex items-center space-x-2">
-              <div className="relative">
-                <Brain className="h-10 w-10 text-cyan-400" />
-                <div className="absolute -top-1 -right-1 w-3 h-3 bg-cyan-400 rounded-full animate-pulse"></div>
-              </div>
-              <div>
-                <span className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
-                  Chanakya AI
-                </span>
-                <div className="text-xs text-cyan-300 font-medium">Future of Education</div>
-              </div>
-            </Link>
-            <Link
-              to="/workflow/phase2"
-              className="inline-flex items-center text-gray-300 hover:text-cyan-400 transition-all duration-300 font-medium"
-            >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Phase 2
-            </Link>
-          </div>
-        </div>
-      </nav>
-
-      {/* Progress Bar */}
-      <div className="bg-black/20 backdrop-blur-lg border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center">
-            <div className="flex items-center text-green-400">
-              <div className="flex items-center justify-center w-10 h-10 bg-green-500 text-white rounded-full text-sm font-bold shadow-lg">
-                ✓
-              </div>
-              <span className="ml-3 text-sm font-bold">Knowledge Base</span>
-            </div>
-            <div className="flex-1 mx-4 h-2 bg-green-500 rounded-full"></div>
-            <div className="flex items-center text-green-400">
-              <div className="flex items-center justify-center w-10 h-10 bg-green-500 text-white rounded-full text-sm font-bold shadow-lg">
-                ✓
-              </div>
-              <span className="ml-3 text-sm font-bold">Upload Answers</span>
-            </div>
-            <div className="flex-1 mx-4 h-2 bg-green-500 rounded-full"></div>
-            <div className="flex items-center text-amber-400">
-              <div className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-amber-500 to-orange-600 text-white rounded-full text-sm font-bold shadow-lg">
-                3
-              </div>
-              <span className="ml-3 text-sm font-bold">Review & Confirm</span>
-            </div>
-            <div className="flex-1 mx-4 h-2 bg-white/10 rounded-full">
-              <div className="h-2 bg-gradient-to-r from-amber-500 to-orange-600 rounded-full w-3/4"></div>
-            </div>
-            <div className="flex items-center text-gray-500">
-              <div className="flex items-center justify-center w-10 h-10 bg-white/10 text-gray-400 rounded-full text-sm font-bold">
-                4
-              </div>
-              <span className="ml-3 text-sm font-medium">AI Evaluation</span>
-            </div>
-            <div className="flex-1 mx-4 h-2 bg-white/10 rounded-full"></div>
-            <div className="flex items-center text-gray-500">
-              <div className="flex items-center justify-center w-10 h-10 bg-white/10 text-gray-400 rounded-full text-sm font-bold">
-                5
-              </div>
-              <span className="ml-3 text-sm font-medium">Results</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <WorkflowHeader
+        backLink={{ to: "/workflow/phase2", label: "Back to Phase 2" }}
+      />
+      <WorkflowProgress currentStep={3} />
 
       {/* Content */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-8">
-          <div className="text-center mb-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-5 sm:p-8">
+          <div className="text-center mb-6 sm:mb-8">
             <div className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-amber-500/20 to-orange-500/20 rounded-full border border-amber-400/30 mb-6">
               <Eye className="h-4 w-4 text-amber-400 mr-2" />
-              <span className="text-amber-300 text-sm font-medium">Final Verification</span>
+              <span className="text-amber-300 text-sm font-medium">
+                Final Verification
+              </span>
             </div>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent mb-4">
+            <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent mb-4">
               Phase 3: Review & Confirmation
             </h1>
-            <p className="text-xl text-gray-300 max-w-4xl mx-auto">
-              Verify all inputs before launching AI-powered RAG evaluation. Review your knowledge base, answer sheets, and configuration settings.
+            <p className="text-base sm:text-xl text-gray-300 max-w-4xl mx-auto">
+              Verify all inputs before launching AI-powered RAG evaluation.
+              Review your knowledge base, answer sheets, and configuration
+              settings.
             </p>
           </div>
 
-          <div className="space-y-8">
+          <div className="space-y-6 sm:space-y-8">
             {/* Knowledge Base Review */}
-            <div className="bg-gradient-to-r from-cyan-500/10 to-cyan-600/5 backdrop-blur-sm rounded-2xl p-8 border border-cyan-500/20">
-              <h2 className="text-2xl font-bold text-white mb-6 flex items-center">
-                <div className="bg-cyan-500/20 p-3 rounded-xl mr-4">
-                  <FileText className="h-6 w-6 text-cyan-400" />
+            <div className="bg-gradient-to-r from-cyan-500/10 to-cyan-600/5 backdrop-blur-sm rounded-2xl p-5 sm:p-8 border border-cyan-500/20">
+              <h2 className="text-xl sm:text-2xl font-bold text-white mb-5 sm:mb-6 flex items-center">
+                <div className="bg-cyan-500/20 p-2 sm:p-3 rounded-xl mr-3 sm:mr-4">
+                  <FileText className="h-5 w-5 sm:h-6 sm:w-6 text-cyan-400" />
                 </div>
                 📚 Knowledge Base Configuration
               </h2>
-              <div className="grid md:grid-cols-2 gap-6">
-                <div className="bg-white/5 rounded-xl p-6 border border-white/10">
-                  <h3 className="text-lg font-bold text-cyan-300 mb-3">Syllabus Document</h3>
+              <div className="grid gap-4 md:grid-cols-2 sm:gap-6">
+                <div className="bg-white/5 rounded-xl p-5 sm:p-6 border border-white/10">
+                  <h3 className="text-base sm:text-lg font-bold text-cyan-300 mb-3">
+                    Syllabus Document
+                  </h3>
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-white font-semibold">{reviewData.syllabus.name}</p>
-                      <p className="text-gray-400 text-sm">{reviewData.syllabus.size}</p>
+                      <p className="text-sm sm:text-white sm:font-semibold text-white font-medium break-words">
+                        {phase1SyllabusFile
+                          ? phase1SyllabusFile.name
+                          : "Not uploaded"}
+                      </p>
+                      <p className="text-gray-400 text-xs sm:text-sm">
+                        {phase1SyllabusFile
+                          ? formatFileSize(phase1SyllabusFile.size)
+                          : "—"}
+                      </p>
                     </div>
-                    <CheckCircle className="h-6 w-6 text-green-400" />
+                    {phase1SyllabusFile && (
+                      <CheckCircle className="h-5 w-5 sm:h-6 sm:w-6 text-green-400 shrink-0" />
+                    )}
                   </div>
                 </div>
-                <div className="bg-white/5 rounded-xl p-6 border border-white/10">
-                  <h3 className="text-lg font-bold text-cyan-300 mb-3">Question Papers</h3>
+                <div className="bg-white/5 rounded-xl p-5 sm:p-6 border border-white/10">
+                  <h3 className="text-base sm:text-lg font-bold text-cyan-300 mb-3">
+                    Question Papers
+                  </h3>
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-white font-semibold">{reviewData.questionPaper.name}</p>
-                      <p className="text-gray-400 text-sm">{reviewData.questionPaper.size}</p>
+                      <p className="text-sm sm:text-white sm:font-semibold text-white font-medium break-words">
+                        {phase1QuestionFile
+                          ? phase1QuestionFile.name
+                          : "Not uploaded"}
+                      </p>
+                      <p className="text-gray-400 text-xs sm:text-sm">
+                        {phase1QuestionFile
+                          ? formatFileSize(phase1QuestionFile.size)
+                          : "—"}
+                      </p>
                     </div>
-                    <CheckCircle className="h-6 w-6 text-green-400" />
+                    {phase1QuestionFile && (
+                      <CheckCircle className="h-5 w-5 sm:h-6 sm:w-6 text-green-400 shrink-0" />
+                    )}
                   </div>
                 </div>
               </div>
-              <div className="mt-6 bg-white/5 rounded-xl p-6 border border-white/10">
-                <h3 className="text-lg font-bold text-cyan-300 mb-3">Reference Materials</h3>
-                <div className="space-y-2">
-                  {reviewData.referenceLinks.map((link, index) => (
-                    <div key={index} className="flex items-center">
-                      <Link2 className="h-4 w-4 text-cyan-400 mr-3" />
-                      <span className="text-gray-300 text-sm">{link}</span>
-                    </div>
-                  ))}
+              {phase1ReferenceLinks && (
+                <div className="mt-4 sm:mt-6 bg-white/5 rounded-xl p-5 sm:p-6 border border-white/10">
+                  <h3 className="text-base sm:text-lg font-bold text-cyan-300 mb-3">
+                    Reference Materials
+                  </h3>
+                  <div className="space-y-2">
+                    {phase1ReferenceLinks
+                      .split("\n")
+                      .filter((link) => link.trim())
+                      .map((link, index) => (
+                        <div key={index} className="flex items-start">
+                          <Link2 className="h-4 w-4 text-cyan-400 mr-3 mt-1 shrink-0" />
+                          <span className="text-gray-300 text-xs sm:text-sm break-all">
+                            {link.trim()}
+                          </span>
+                        </div>
+                      ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
             {/* Evaluation Settings */}
-            <div className="bg-gradient-to-r from-purple-500/10 to-purple-600/5 backdrop-blur-sm rounded-2xl p-8 border border-purple-500/20">
-              <h2 className="text-2xl font-bold text-white mb-6 flex items-center">
-                <div className="bg-purple-500/20 p-3 rounded-xl mr-4">
-                  <Settings className="h-6 w-6 text-purple-400" />
+            <div className="bg-gradient-to-r from-purple-500/10 to-purple-600/5 backdrop-blur-sm rounded-2xl p-5 sm:p-8 border border-purple-500/20">
+              <h2 className="text-xl sm:text-2xl font-bold text-white mb-5 sm:mb-6 flex items-center">
+                <div className="bg-purple-500/20 p-2 sm:p-3 rounded-xl mr-3 sm:mr-4">
+                  <Settings className="h-5 w-5 sm:h-6 sm:w-6 text-purple-400" />
                 </div>
                 ⚙️ AI Evaluation Configuration
               </h2>
-              <div className="bg-white/5 rounded-xl p-6 border border-white/10">
-                <div className="flex items-center justify-between">
+              <div className="bg-white/5 rounded-xl p-5 sm:p-6 border border-white/10">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h3 className="text-lg font-bold text-purple-300 mb-2">Marking Strictness Level</h3>
-                    <p className="text-gray-400">Controls AI evaluation rigor and scoring criteria</p>
+                    <h3 className="text-base sm:text-lg font-bold text-purple-300 mb-2">
+                      Marking Strictness Level
+                    </h3>
+                    <p className="text-sm sm:text-base text-gray-400">
+                      Controls AI evaluation rigor and scoring criteria
+                    </p>
                   </div>
-                  <div className="text-right">
-                    <span className="px-4 py-2 bg-gradient-to-r from-purple-500 to-indigo-600 text-white font-bold rounded-full text-lg">
-                      {reviewData.strictness}
+                  <div className="text-left sm:text-right">
+                    <span className="px-4 py-2 bg-gradient-to-r from-purple-500 to-indigo-600 text-white font-bold rounded-full text-base sm:text-lg">
+                      {getStrictnessLabel(phase1Strictness)}
                     </span>
                   </div>
                 </div>
@@ -185,33 +183,55 @@ const Phase3ReviewConfirmation = () => {
             </div>
 
             {/* Answer Sheets Review */}
-            <div className="bg-gradient-to-r from-green-500/10 to-green-600/5 backdrop-blur-sm rounded-2xl p-8 border border-green-500/20">
-              <h2 className="text-2xl font-bold text-white mb-6 flex items-center">
-                <div className="bg-green-500/20 p-3 rounded-xl mr-4">
-                  <FileText className="h-6 w-6 text-green-400" />
+            <div className="bg-gradient-to-r from-green-500/10 to-green-600/5 backdrop-blur-sm rounded-2xl p-5 sm:p-8 border border-green-500/20">
+              <h2 className="text-xl sm:text-2xl font-bold text-white mb-5 sm:mb-6 flex items-center">
+                <div className="bg-green-500/20 p-2 sm:p-3 rounded-xl mr-3 sm:mr-4">
+                  <FileText className="h-5 w-5 sm:h-6 sm:w-6 text-green-400" />
                 </div>
-                📄 Student Answer Sheets ({reviewData.answerSheets.length})
+                📄 Student Answer Sheets ({phase2AnswerFiles.length})
               </h2>
-              <div className="space-y-3">
-                {reviewData.answerSheets.map((sheet, index) => (
-                  <div key={index} className="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/10">
-                    <div className="flex items-center">
-                      <div className="bg-green-500/20 p-3 rounded-xl mr-4">
-                        <FileText className="h-5 w-5 text-green-400" />
+              {phase2AnswerFiles.length > 0 ? (
+                <div className="space-y-3">
+                  {phase2AnswerFiles.map((file, index) => (
+                    <div
+                      key={index}
+                      className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 bg-white/5 rounded-xl border border-white/10"
+                    >
+                      <div className="flex items-center min-w-0">
+                        <div className="bg-green-500/20 p-2 sm:p-3 rounded-xl mr-3 sm:mr-4 shrink-0">
+                          <FileText className="h-5 w-5 text-green-400" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm sm:text-white sm:font-semibold text-white font-medium break-words">
+                            {file.name}
+                          </p>
+                          <p className="text-gray-400 text-xs sm:text-sm">
+                            {formatFileSize(file.size)} • Ready for OCR
+                            processing
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-white font-semibold">{sheet.name}</p>
-                        <p className="text-gray-400 text-sm">{sheet.size} • Ready for OCR processing</p>
-                      </div>
+                      <CheckCircle className="h-5 w-5 sm:h-6 sm:w-6 text-green-400 shrink-0 self-start sm:self-auto" />
                     </div>
-                    <CheckCircle className="h-6 w-6 text-green-400" />
+                  ))}
+                </div>
+              ) : (
+                <div className="flex items-start p-4 bg-amber-500/10 border border-amber-400/30 rounded-xl">
+                  <AlertCircle className="h-6 w-6 text-amber-400 mr-4 mt-1" />
+                  <div>
+                    <div className="text-amber-300 font-semibold mb-1">
+                      No Answer Sheets Uploaded
+                    </div>
+                    <div className="text-amber-200 text-sm">
+                      Please go back to Phase 2 to upload student answer sheets.
+                    </div>
                   </div>
-                ))}
-              </div>
+                </div>
+              )}
             </div>
 
             {/* Confirmation Checkbox */}
-            <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 backdrop-blur-sm rounded-2xl p-8 border border-amber-400/20">
+            <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 backdrop-blur-sm rounded-2xl p-5 sm:p-8 border border-amber-400/20">
               <div className="flex items-start">
                 <input
                   type="checkbox"
@@ -220,10 +240,20 @@ const Phase3ReviewConfirmation = () => {
                   onChange={(e) => setIsConfirmed(e.target.checked)}
                   className="mt-1 h-5 w-5 text-amber-500 bg-transparent border-2 border-amber-400 rounded focus:ring-amber-500 focus:ring-2"
                 />
-                <label htmlFor="confirmation" className="ml-4 text-lg text-white">
-                  <span className="font-bold">I confirm that all uploaded materials and settings are correct.</span>
-                  <p className="text-gray-300 text-sm mt-2">
-                    By checking this box, I authorize the AI system to begin RAG-powered evaluation using the provided knowledge base and configuration settings. The evaluation process will analyze each answer sheet against the uploaded syllabus and reference materials.
+                <label
+                  htmlFor="confirmation"
+                  className="ml-4 text-base sm:text-lg text-white"
+                >
+                  <span className="font-bold">
+                    I confirm that all uploaded materials and settings are
+                    correct.
+                  </span>
+                  <p className="text-gray-300 text-xs sm:text-sm mt-2">
+                    By checking this box, I authorize the AI system to begin
+                    RAG-powered evaluation using the provided knowledge base and
+                    configuration settings. The evaluation process will analyze
+                    each answer sheet against the uploaded syllabus and
+                    reference materials.
                   </p>
                 </label>
               </div>
@@ -231,26 +261,18 @@ const Phase3ReviewConfirmation = () => {
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-between items-center mt-12 pt-8 border-t border-white/10">
-            <Link
-              to="/workflow/phase2"
-              className="inline-flex items-center px-8 py-4 border-2 border-white/20 text-white rounded-2xl hover:bg-white/10 transition-all duration-300 font-semibold"
-            >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Phase 2
-            </Link>
-
+          <div className="flex flex-col gap-4 sm:flex-row sm:justify-center sm:items-center mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-white/10">
             <button
               onClick={handleProceedToEvaluation}
               disabled={!isConfirmed}
-              className={`group inline-flex items-center px-12 py-4 rounded-2xl font-bold text-xl transition-all duration-300 ${
+              className={`group inline-flex items-center justify-center px-6 sm:px-12 py-4 rounded-2xl font-bold text-base sm:text-xl transition-all duration-300 w-full sm:w-auto ${
                 isConfirmed
-                  ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white hover:from-amber-400 hover:to-orange-500 shadow-2xl hover:shadow-amber-500/30 transform hover:scale-105'
-                  : 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                  ? "bg-gradient-to-r from-amber-500 to-orange-600 text-white hover:from-amber-400 hover:to-orange-500 shadow-2xl hover:shadow-amber-500/30 transform hover:scale-105"
+                  : "bg-gray-600 text-gray-400 cursor-not-allowed"
               }`}
             >
               🚀 Launch AI Evaluation
-              <ArrowRight className="h-6 w-6 ml-3 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="h-5 w-5 sm:h-6 sm:w-6 ml-3 group-hover:translate-x-1 transition-transform" />
             </button>
           </div>
 
@@ -258,9 +280,12 @@ const Phase3ReviewConfirmation = () => {
             <div className="mt-6 flex items-start p-6 bg-amber-500/10 border border-amber-400/30 rounded-2xl">
               <AlertCircle className="h-6 w-6 text-amber-400 mr-4 mt-1" />
               <div>
-                <div className="text-amber-300 font-semibold mb-1">Confirmation Required</div>
+                <div className="text-amber-300 font-semibold mb-1">
+                  Confirmation Required
+                </div>
                 <div className="text-amber-200 text-sm">
-                  Please review all settings and check the confirmation box to proceed with AI evaluation.
+                  Please review all settings and check the confirmation box to
+                  proceed with AI evaluation.
                 </div>
               </div>
             </div>
@@ -270,9 +295,12 @@ const Phase3ReviewConfirmation = () => {
             <div className="mt-6 flex items-start p-6 bg-green-500/10 border border-green-400/30 rounded-2xl">
               <CheckCircle className="h-6 w-6 text-green-400 mr-4 mt-1" />
               <div>
-                <div className="text-green-300 font-semibold mb-1">Ready for AI Processing</div>
+                <div className="text-green-300 font-semibold mb-1">
+                  Ready for AI Processing
+                </div>
                 <div className="text-green-200 text-sm">
-                  All configurations verified. Click "Launch AI Evaluation" to begin RAG-powered answer sheet processing.
+                  All configurations verified. Click "Launch AI Evaluation" to
+                  begin RAG-powered answer sheet processing.
                 </div>
               </div>
             </div>

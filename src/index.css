@@ -1,3 +1,136 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: #020617;
+  color: #ffffff;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Soft fade at top/bottom of sections to avoid sharp divides */
+.section-fade {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 6%,
+    black 94%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 6%,
+    black 94%,
+    transparent 100%
+  );
+}
+
+/* Slightly stronger fade for compact sections */
+.section-fade-strong {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 12%,
+    black 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 12%,
+    black 88%,
+    transparent 100%
+  );
+}
+
+/* Dante/embed bubble: make smaller on mobile and adjust position */
+/* Uses broad attribute/class selectors to override external embed styles. */
+[id*="dante"],
+[class*="dante"],
+iframe[src*="dante"],
+[data-dante],
+[data-provider*="dante"] {
+  /* allow transforms to scale the bubble */
+  transform-origin: center center !important;
+}
+
+@media (max-width: 640px) {
+  [id*="dante"],
+  [class*="dante"],
+  iframe[src*="dante"],
+  [data-dante],
+  [data-provider*="dante"] {
+    transform: scale(0.9) !important;
+    bottom: 18px !important;
+    right: 12px !important;
+    /* keep bubble below modals so modals can overlay it */
+    z-index: 9999 !important;
+  }
+
+  /* shrink avatar/icon inside bubble if present */
+  [id*="dante"] img,
+  [class*="dante"] img,
+  iframe[src*="dante"] {
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  /* shrink notification badge if present */
+  [id*="dante"] .badge,
+  [class*="dante"] .badge,
+  [class*="notification"] {
+    transform: scale(0.85) !important;
+  }
+
+  /* Additional mobile-friendly rules: make embedded chat panel full-screen when opened
+     Many embed libraries render panels as iframes or named containers; we add broad
+     fallbacks to ensure the chat panel is usable on phones. */
+  .dante-panel,
+  .dante-embed-panel,
+  .dante-chat,
+  .dante-iframe-panel,
+  .bubble-panel,
+  .bubble-embed,
+  iframe[src*="dante"] + .panel,
+  iframe[src*="dante"] {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100vh !important;
+    max-width: 100% !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    z-index: 9998 !important; /* below our bubble but above page content */
+    background: rgba(2, 6, 23, 0.98) !important;
+    -webkit-overflow-scrolling: touch !important;
+    overflow: auto !important;
+  }
+
+  /* Ensure interactive controls are finger-friendly */
+  .dante-panel button,
+  .dante-panel a,
+  .dante-embed-panel button,
+  .dante-chat button {
+    min-height: 44px !important;
+    min-width: 44px !important;
+    padding: 8px 12px !important;
+    font-size: 16px !important;
+  }
+}
