@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils'
 import React, { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-import { TimelineAnimation } from '@/components/ui/timeline-animation'
+import { TimelineAnimation } from './ui/timeline-animation'
 import { SketchyUnderline } from './SketchyUnderline'
 import TextAnimation from './ui/scroll-text'
 
