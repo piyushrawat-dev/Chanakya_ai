@@ -4,6 +4,8 @@ import { SquaresBackground } from "./SquaresBackground";
 import { RolodexText } from "./RolodexText";
 import { SketchyUnderline } from "./SketchyUnderline";
 import { CountUp } from "./CountUp";
+import TextAnimation from "./ui/scroll-text";
+import { SpotlightTestimonial } from "./spotlight-testimonial";
 import chanakyaLogo from "../assets/chanakya-logo.png";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
@@ -47,6 +49,29 @@ const shadowHover = { boxShadow: "2px 2px 0px 0px #2d2d2d" };
 
 const LandingPage = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showNavbar, setShowNavbar] = useState(true);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (mobileMenuOpen) return;
+      const currentScrollY = window.scrollY;
+      
+      // If scrolling down and past 100px, hide navbar
+      if (currentScrollY > lastScrollY.current && currentScrollY > 100) {
+        setShowNavbar(false);
+      } else {
+        // If scrolling up, show navbar
+        setShowNavbar(true);
+      }
+      
+      lastScrollY.current = currentScrollY;
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [mobileMenuOpen]);
+
   const firstLinkRef = useRef<HTMLAnchorElement | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -231,7 +256,7 @@ const LandingPage = () => {
                 className="text-lg w-full text-center py-2"
                 style={{ color: "#2d2d2d", fontFamily: "'Patrick Hand', cursive" }}
               >
-                Benefits
+                Impact
               </a>
               <a
                 href="#market"
@@ -247,12 +272,10 @@ const LandingPage = () => {
       </div>
 
 
-      <div id="smooth-wrapper">
-        <div id="smooth-content">
       {/* ═══════════════════════════════════════════
           NAVIGATION — sketch style
          ═══════════════════════════════════════════ */}
-      <nav className="nav-sketch">
+      <nav className={`nav-sketch fixed top-0 left-0 right-0 z-40 transition-transform duration-300 ${showNavbar ? "translate-y-0" : "-translate-y-full"}`}>
         <div className="max-w-6xl mx-auto px-6">
           <div className="flex justify-between items-center h-20">
             {/* Logo */}
@@ -260,7 +283,7 @@ const LandingPage = () => {
               <img src={chanakyaLogo} alt="Chanakya AI Logo" className="h-12 object-contain" />
               <div
                 className="text-sm"
-                style={{ color: "#2d5da1", fontWeight: 700, marginTop: "-4px", paddingRight: "8px" }}
+                style={{ color: "#2d5da1", fontWeight: 700, marginTop: "-10px", paddingRight: "8px" }}
               >
                 Future of Education
               </div>
@@ -308,7 +331,7 @@ const LandingPage = () => {
                 className="text-lg group nav-wavy-link"
                 style={{ color: "#2d2d2d", fontFamily: "'Patrick Hand', cursive" }}
               >
-                <span className="wavy-underline-hover" data-text="Benefits">Benefits</span>
+                <span className="wavy-underline-hover" data-text="Impact">Impact</span>
               </a>
               <a
                 href="#market"
@@ -322,6 +345,10 @@ const LandingPage = () => {
           </div>
         </div>
       </nav>
+
+      <div id="smooth-wrapper">
+        <div id="smooth-content">
+          <div className="h-20" />
 
       {/* ═══════════════════════════════════════════
           HERO SECTION
@@ -368,27 +395,23 @@ const LandingPage = () => {
                 />
               </p>
 
-              <p
-                className="text-lg md:text-xl mb-8 leading-relaxed hero-elem"
-                style={{ color: "rgba(45,45,45,0.7)" }}
-              >
-                Revolutionary AI-powered platform that transforms subjective
-                answer evaluation from{" "}
-                <span
-                  style={{
-                    color: "var(--accent-red)",
-                    fontWeight: 700,
-                    textDecorationThickness: "2px",
+              <div className="mb-8 hero-elem">
+                <TextAnimation
+                  as="p"
+                  text="Revolutionary AI-powered platform that transforms subjective answer evaluation from weeks to hours, eliminates human bias, and delivers consistent, fair grading at unprecedented scale."
+                  classname="text-lg md:text-xl leading-relaxed !uppercase-none !normal-case"
+                  direction="up"
+                  variants={{
+                    hidden: { filter: 'blur(4px)', opacity: 0, y: 20 },
+                    visible: {
+                      filter: 'blur(0px)',
+                      opacity: 1,
+                      y: 0,
+                      transition: { duration: 0.3 },
+                    },
                   }}
-                >
-                  weeks to hours
-                </span>
-                , eliminates human bias, and delivers{" "}
-                <span style={{ color: "var(--accent-blue)", fontWeight: 700 }}>
-                  consistent, fair grading
-                </span>{" "}
-                at unprecedented scale.
-              </p>
+                />
+              </div>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start hero-elem">
                 <Link
@@ -543,9 +566,21 @@ const LandingPage = () => {
             >
               What's Broken in the <SketchyUnderline>Evaluation?</SketchyUnderline>
             </h2>
-            <p className="text-lg md:text-xl max-w-3xl mx-auto" style={{ color: "rgba(45,45,45,0.7)" }}>
-              Traditional answer sheet evaluation is broken. It's time for a revolutionary change.
-            </p>
+            <TextAnimation
+              as="p"
+              text="Traditional answer sheet evaluation is broken. It's time for a revolutionary change."
+              classname="text-lg md:text-xl max-w-3xl mx-auto !normal-case"
+              direction="up"
+              variants={{
+                hidden: { filter: 'blur(4px)', opacity: 0, y: 15 },
+                visible: {
+                  filter: 'blur(0px)',
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.3 },
+                },
+              }}
+            />
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
@@ -616,11 +651,21 @@ const LandingPage = () => {
             >
               <SketchyUnderline color="var(--accent-blue)">Revolutionary</SketchyUnderline> AI Technology
             </h2>
-            <p className="text-lg md:text-xl max-w-4xl mx-auto" style={{ color: "rgba(45,45,45,0.7)" }}>
-              Chanakya AI leverages cutting-edge artificial intelligence to
-              transform subjective answer evaluation, making it faster, fairer,
-              and more transparent than ever before.
-            </p>
+            <TextAnimation
+              as="p"
+              text="Chanakya AI leverages cutting-edge artificial intelligence to transform subjective answer evaluation, making it faster, fairer, and more transparent than ever before."
+              classname="text-lg md:text-xl max-w-4xl mx-auto !normal-case"
+              direction="up"
+              variants={{
+                hidden: { filter: 'blur(4px)', opacity: 0, y: 15 },
+                visible: {
+                  filter: 'blur(0px)',
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.3 },
+                },
+              }}
+            />
           </div>
 
           <div className="grid md:grid-cols-3 gap-8 mb-16">
@@ -698,10 +743,21 @@ const LandingPage = () => {
             >
               Transforming <SketchyUnderline color="var(--accent-red)">Education</SketchyUnderline> at Scale
             </h2>
-            <p className="text-lg md:text-xl max-w-3xl mx-auto" style={{ color: "rgba(45,45,45,0.7)" }}>
-              Our impact extends beyond individual institutions to revolutionize
-              the entire education ecosystem.
-            </p>
+            <TextAnimation
+              as="p"
+              text="Our impact extends beyond individual institutions to revolutionize the entire education ecosystem."
+              classname="text-lg md:text-xl max-w-3xl mx-auto !normal-case"
+              direction="up"
+              variants={{
+                hidden: { filter: 'blur(4px)', opacity: 0, y: 15 },
+                visible: {
+                  filter: 'blur(0px)',
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.3 },
+                },
+              }}
+            />
           </div>
 
           <div className="grid md:grid-cols-2 gap-8">
@@ -754,7 +810,7 @@ const LandingPage = () => {
                   <Globe className="h-6 w-6" style={{ color: "var(--accent-red)" }} strokeWidth={2.5} />
                 </div>
                 <h3 className="text-xl md:text-2xl" style={{ fontFamily: "'Kalam', cursive" }}>
-                  For Society
+                  For Students
                 </h3>
               </div>
               <div className="space-y-4">
@@ -788,6 +844,11 @@ const LandingPage = () => {
 
       <hr className="divider-dashed" />
 
+      {/* Testimonials section */}
+      <SpotlightTestimonial />
+
+      <hr className="divider-dashed" />
+
       {/* ═══════════════════════════════════════════
           MARKET OPPORTUNITY
          ═══════════════════════════════════════════ */}
@@ -800,11 +861,21 @@ const LandingPage = () => {
             >
               Massive Market <SketchyUnderline color="var(--accent-blue)">Opportunity</SketchyUnderline>
             </h2>
-            <p className="text-lg md:text-xl max-w-3xl mx-auto" style={{ color: "rgba(45,45,45,0.7)" }}>
-              The global education technology market is experiencing
-              unprecedented growth, with AI-powered solutions leading the
-              transformation.
-            </p>
+            <TextAnimation
+              as="p"
+              text="The global education technology market is experiencing unprecedented growth, with AI-powered solutions leading the transformation."
+              classname="text-lg md:text-xl max-w-3xl mx-auto !normal-case"
+              direction="up"
+              variants={{
+                hidden: { filter: 'blur(4px)', opacity: 0, y: 15 },
+                visible: {
+                  filter: 'blur(0px)',
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.3 },
+                },
+              }}
+            />
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
@@ -875,7 +946,7 @@ const LandingPage = () => {
               className="text-3xl md:text-5xl mb-4"
               style={{ fontFamily: "'Kalam', cursive" }}
             >
-              Ready to Transform Education
+              Ready to Transform the Education System
               <span
                 style={{
                   color: "var(--accent-red)",
@@ -887,10 +958,23 @@ const LandingPage = () => {
                 ?
               </span>
             </h2>
-            <p className="text-lg md:text-xl mb-8 leading-relaxed" style={{ color: "rgba(45,45,45,0.7)" }}>
-              Join the revolution that's making education fairer, faster, and more
-              accessible for millions of students worldwide.
-            </p>
+            <div className="mb-8">
+              <TextAnimation
+                as="p"
+                text="Join the revolution that's making education fairer, faster, and more accessible for millions of students worldwide."
+                classname="text-lg md:text-xl leading-relaxed !normal-case"
+                direction="up"
+                variants={{
+                  hidden: { filter: 'blur(6px)', opacity: 0, y: 20 },
+                  visible: {
+                    filter: 'blur(0px)',
+                    opacity: 1,
+                    y: 0,
+                    transition: { duration: 0.3 },
+                  },
+                }}
+              />
+            </div>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
@@ -993,12 +1077,22 @@ const LandingPage = () => {
               opacity: 0.7,
             }}
           >
-            <p className="text-base">
-              © 2026 Chanakya AI. All rights reserved.{" "}
-              <span style={{ color: "var(--accent-red)", fontWeight: 700 }}>
-                Revolutionizing Education Through AI.
-              </span>
-            </p>
+            <TextAnimation
+              as="p"
+              text="© 2026 Chanakya AI. All rights reserved. Revolutionizing Education Through AI."
+              classname="text-base !normal-case"
+              lineAnime={true}
+              direction="up"
+              variants={{
+                hidden: { filter: 'blur(4px)', opacity: 0, y: 10 },
+                visible: {
+                  filter: 'blur(0px)',
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.4 },
+                },
+              }}
+            />
           </div>
         </div>
       </footer>

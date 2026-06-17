@@ -87,7 +87,6 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--accent-red);
   color: #fff;
   box-shadow: var(--shadow-hover);
-  animation: doodle-jiggle 0.4s ease-in-out infinite alternate;
 }
 .btn-sketch:active {
   box-shadow: none;
@@ -114,7 +113,6 @@ h1, h2, h3, h4, h5, h6 {
   background: var(--accent-blue);
   color: #fff;
   box-shadow: var(--shadow-hover);
-  animation: doodle-jiggle 0.4s ease-in-out infinite alternate;
 }
 .btn-sketch-secondary:active {
   box-shadow: none;
@@ -449,7 +447,6 @@ a:hover .wavy-underline-hover::after,
 
 [id*="dante"],
 [class*="dante"],
-iframe[src*="dante"],
 [data-dante],
 [data-provider*="dante"] {
   transform-origin: center center !important;
@@ -458,7 +455,6 @@ iframe[src*="dante"],
 @media (max-width: 640px) {
   [id*="dante"],
   [class*="dante"],
-  iframe[src*="dante"],
   [data-dante],
   [data-provider*="dante"] {
     transform: scale(0.9) !important;
@@ -469,10 +465,6 @@ iframe[src*="dante"],
 
   [id*="dante"] img,
   [class*="dante"] img,
-  iframe[src*="dante"] {
-    width: 44px !important;
-    height: 44px !important;
-  }
 
   [id*="dante"] .badge,
   [class*="dante"] .badge,
@@ -513,4 +505,34 @@ iframe[src*="dante"],
     padding: 8px 12px !important;
     font-size: 16px !important;
   }
+}
+
+/* Shrink only the Dante icon image — ring stays untouched */
+.dante-embed-icon {
+  width: 40px !important;
+  height: 40px !important;
+}
+
+/* Hide "Powered by Dante" branding */
+[class*="dante"][class*="powered"],
+[class*="dante"] [class*="powered"],
+[class*="dante"][class*="branding"],
+[class*="dante"] [class*="branding"],
+a[href*="dante-ai.com"],
+div[class*="dante"] > a,
+.dante-image-wrapper ~ div,
+.dante-image-wrapper + div {
+  display: none !important;
+}
+
+/* Remove the number/notification badge from Dante widget */
+.dante-image-wrapper .badge,
+.dante-image-wrapper [class*="badge"],
+.dante-image-wrapper .notification,
+.dante-image-wrapper [class*="notification"],
+[class*="dante"] .badge,
+[class*="dante"] [class*="badge"],
+[class*="dante"] .notification,
+[class*="dante"] [class*="notification"] {
+  display: none !important;
 }
