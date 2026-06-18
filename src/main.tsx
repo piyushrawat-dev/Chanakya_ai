@@ -123,7 +123,7 @@ function attachDanteCloseFix() {
       (root as Document).querySelectorAll
         ? (root as Document).querySelectorAll('button, [role="button"], a')
         : ([] as any),
-    );
+    ) as Element[];
     candidates.forEach((el: Element) => {
       const htmlEl = el as HTMLElement;
       if ((htmlEl.dataset as any).danteAttached) return;
