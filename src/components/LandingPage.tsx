@@ -76,7 +76,7 @@ const LandingPage = () => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
-    ScrollSmoother.create({
+    const smoother = ScrollSmoother.create({
       wrapper: "#smooth-wrapper",
       content: "#smooth-content",
       smooth: 1.5,
@@ -145,6 +145,12 @@ const LandingPage = () => {
       duration: 0.8,
       ease: "back.out(1.7)"
     });
+
+    return () => {
+      if (smoother) {
+        smoother.kill();
+      }
+    };
   }, { scope: containerRef });
 
   useEffect(() => {
@@ -184,7 +190,7 @@ const LandingPage = () => {
 
       {/* Mobile menu */}
       <div
-        id="mobile-menu"
+        id="chanakya-mobile-menu"
         role="dialog"
         aria-modal="true"
         className={`fixed inset-0 z-50 md:hidden pointer-events-none transition-all duration-300 ${

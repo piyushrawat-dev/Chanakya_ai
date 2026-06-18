@@ -144,7 +144,7 @@ const TextAnimation = ({
       initial='hidden'
       animate={isInView ? 'visible' : 'hidden'}
       variants={containerVariants}
-      className={cn(`inline-block dark:text-white text-black uppercase`, classname)}
+      className={cn(`inline-block text-[#2d2d2d] uppercase`, classname)}
     >
       {lineAnime ? (
         <motion.span className={`inline-block`} variants={modifiedVariants}>

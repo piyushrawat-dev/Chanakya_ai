@@ -80,6 +80,9 @@ function attachDanteCloseFix() {
     for (const sel of containerSelectors) {
       const ancestor = el.closest(sel);
       if (ancestor && ancestor instanceof HTMLElement) {
+        if (ancestor.id === "mobile-menu" || ancestor.id === "chanakya-mobile-menu") {
+          continue;
+        }
         ancestor.style.display = "none";
         ancestor.setAttribute("data-dante-closed", "1");
         return true;
@@ -87,6 +90,9 @@ function attachDanteCloseFix() {
     }
     const dialog = el.closest('[role="dialog"]');
     if (dialog && dialog instanceof HTMLElement) {
+      if (dialog.id === "mobile-menu" || dialog.id === "chanakya-mobile-menu") {
+        return false;
+      }
       dialog.style.display = "none";
       dialog.setAttribute("data-dante-closed", "1");
       return true;
@@ -121,6 +127,9 @@ function attachDanteCloseFix() {
     candidates.forEach((el: Element) => {
       const htmlEl = el as HTMLElement;
       if ((htmlEl.dataset as any).danteAttached) return;
+      // Skip attaching listeners to close buttons within our own mobile navigation menu
+      if (el.closest('#mobile-menu') || el.closest('#chanakya-mobile-menu')) return;
+
       if (isCloseElement(el)) {
         htmlEl.addEventListener(
           "click",
