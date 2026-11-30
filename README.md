@@ -131,5 +131,12 @@ Chanakya AI aims to become the **“default AI examiner”** for schools, colleg
 
 ---
 
+## Supabase setup
 
+Authentication uses Supabase (email + password only).
 
+1. Create a project at [supabase.com](https://supabase.com).
+2. In **Authentication > Providers**, make sure **Email** is enabled.
+3. In **Authentication > URL Configuration**, set **Site URL** to `http://localhost:5173` and add `http://localhost:5173/auth` to **Redirect URLs**.
+4. Copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from **Project Settings > API**.
+5. Restart the dev server.

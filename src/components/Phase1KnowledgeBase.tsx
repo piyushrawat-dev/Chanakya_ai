@@ -1,19 +1,56 @@
-import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import ConfirmDiscardLink from "./ConfirmDiscardLink";
 import {
-  Brain,
   ArrowLeft,
-  Upload,
   Link2,
   CheckCircle,
   ArrowRight,
-  AlertCircle,
-  Zap,
+  FileText,
+  X,
 } from "lucide-react";
 import WorkflowHeader from "./WorkflowHeader";
 import WorkflowProgress from "./WorkflowProgress";
+import WorkflowFooter from "./WorkflowFooter";
+import FileDropzone from "./FileDropzone";
 import { useWorkflowContext } from "../context/WorkflowContext";
+
+const strictnessOptions = [
+  { value: "easy", label: "Easy", description: "Lenient & encouraging" },
+  { value: "medium", label: "Medium", description: "Balanced approach" },
+  { value: "hard", label: "Hard", description: "Strict evaluation" },
+  { value: "very-strict", label: "Very Strict", description: "Maximum rigor" },
+];
+
+const formatSize = (bytes: number) =>
+  bytes >= 1024 * 1024
+    ? `${(bytes / 1024 / 1024).toFixed(1)} MB`
+    : `${(bytes / 1024).toFixed(1)} KB`;
+
+type UploadedProps = {
+  file: File;
+  label: string;
+  onRemove: () => void;
+};
+
+const UploadedFile = ({ file, label, onRemove }: UploadedProps) => (
+  <div className="notice-sketch notice-ok mt-3 items-center" role="status">
+    <CheckCircle className="h-6 w-6 shrink-0" aria-hidden="true" />
+    <div className="min-w-0 flex-1">
+      <div className="font-bold break-all">{file.name}</div>
+      <div className="text-base">
+        {formatSize(file.size)} · {label}
+      </div>
+    </div>
+    <button
+      type="button"
+      onClick={onRemove}
+      className="p-2 rounded-full border-2 border-[#2d2d2d] bg-white hover:bg-[#ff4d4d] hover:text-white"
+      aria-label={`Remove ${file.name}`}
+    >
+      <X className="h-4 w-4" aria-hidden="true" />
+    </button>
+  </div>
+);
 
 const Phase1KnowledgeBase = () => {
   const navigate = useNavigate();
@@ -28,244 +65,187 @@ const Phase1KnowledgeBase = () => {
     setPhase1ReferenceLinks: setReferenceLinks,
   } = useWorkflowContext();
 
-  const handleFileUpload =
-    (type: "syllabus" | "question") =>
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
-      if (file) {
-        if (type === "syllabus") setSyllabusFile(file);
-        else setQuestionFile(file);
-      }
-    };
+  const isFormValid = !!syllabusFile && !!questionFile;
+
+  const missing = [
+    !syllabusFile && "a syllabus",
+    !questionFile && "sample question papers",
+  ].filter(Boolean);
 
   const handleProceed = () => {
-    if (syllabusFile && questionFile) {
-      navigate("/workflow/phase2");
-    }
+    if (isFormValid) navigate("/workflow/phase2");
   };
 
-  const isFormValid = syllabusFile && questionFile;
-
   return (
-    <div className="min-h-screen overflow-x-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+    <div className="min-h-screen flex flex-col overflow-x-hidden">
       <WorkflowHeader />
       <WorkflowProgress currentStep={1} />
 
-      {/* Content */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
-        <div className="bg-gradient-to-br from-purple-900/30 via-purple-800/20 to-cyan-900/20 backdrop-blur-sm rounded-2xl border border-white/10 p-4 sm:p-8">
-          <div className="text-center mb-7 sm:mb-8">
-            <div className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-cyan-500/20 to-purple-600/20 rounded-full border border-cyan-400/30 mb-5 sm:mb-6 max-w-full">
-              <Zap className="h-4 w-4 text-cyan-400 mr-2" />
-              <span className="text-cyan-300 text-xs sm:text-sm font-medium text-center leading-tight">
-                AI Foundation Setup
+      <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+        <div className="text-center mb-8">
+          <span className="sticky-tag mb-4">Phase 1 of 5</span>
+          <h1 className="text-3xl sm:text-5xl mb-3">
+            <span className="wavy-underline">Knowledge Base</span>
+          </h1>
+          <p className="text-lg sm:text-xl max-w-2xl mx-auto">
+            Upload the syllabus and sample papers so the AI knows your
+            curriculum and marking standards.
+          </p>
+        </div>
+
+        <div className="panel-sketch decoration-tack space-y-8">
+          {/* Syllabus */}
+          <section aria-labelledby="syllabus-label">
+            <h2 id="syllabus-label" className="text-xl sm:text-2xl mb-3">
+              1. Syllabus{" "}
+              <span className="text-[#c0392b]" aria-hidden="true">
+                *
               </span>
-            </div>
-            <h1 className="text-2xl sm:text-4xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent mb-3 sm:mb-4">
-              Phase 1: Knowledge Base
-            </h1>
-            <p className="text-sm sm:text-xl text-gray-300 max-w-3xl mx-auto px-1 sm:px-0 leading-relaxed">
-              Create the intelligent foundation that enables our AI to
-              understand your curriculum and evaluation standards
+              <span className="sr-only">(required)</span>
+            </h2>
+            <FileDropzone
+              id="syllabus-upload"
+              accept=".pdf,.docx,.doc"
+              hint="PDF or DOCX, up to 10MB"
+              filled={!!syllabusFile}
+              describedBy="syllabus-label"
+              onFiles={(files) => setSyllabusFile(files[0])}
+            />
+            {syllabusFile && (
+              <UploadedFile
+                file={syllabusFile}
+                label="Syllabus attached"
+                onRemove={() => setSyllabusFile(null)}
+              />
+            )}
+          </section>
+
+          {/* Question papers */}
+          <section aria-labelledby="question-label">
+            <h2 id="question-label" className="text-xl sm:text-2xl mb-3">
+              2. Sample question papers{" "}
+              <span className="text-[#c0392b]" aria-hidden="true">
+                *
+              </span>
+              <span className="sr-only">(required)</span>
+            </h2>
+            <FileDropzone
+              id="question-upload"
+              accept=".pdf,.docx,.doc"
+              hint="PDF or DOCX, up to 10MB"
+              filled={!!questionFile}
+              describedBy="question-label"
+              onFiles={(files) => setQuestionFile(files[0])}
+            />
+            {questionFile && (
+              <UploadedFile
+                file={questionFile}
+                label="Question papers attached"
+                onRemove={() => setQuestionFile(null)}
+              />
+            )}
+          </section>
+
+          {/* Reference links */}
+          <section>
+            <h2 className="text-xl sm:text-2xl mb-1">
+              <label htmlFor="reference-links">
+                3. Reference links{" "}
+                <span className="text-base font-normal">(optional)</span>
+              </label>
+            </h2>
+            <p id="reference-help" className="text-base mb-3 text-[#4a4a4a]">
+              <Link2 className="inline h-4 w-4 mr-1" aria-hidden="true" />
+              One URL per line. Extra context for the AI.
             </p>
-          </div>
+            <textarea
+              id="reference-links"
+              value={referenceLinks}
+              onChange={(e) => setReferenceLinks(e.target.value)}
+              aria-describedby="reference-help"
+              placeholder={"https://example.com/reference-material"}
+              rows={4}
+              className="input-sketch resize-y"
+            />
+          </section>
 
-          <div className="space-y-5 sm:space-y-8">
-            {/* Syllabus Upload */}
-            <div>
-              <label className="block text-base sm:text-lg font-bold text-white mb-4">
-                Upload Syllabus <span className="text-red-400">*</span>
-              </label>
-              <div className="border-2 border-dashed border-cyan-400/30 rounded-2xl p-4 sm:p-8 hover:border-cyan-400/60 transition-all duration-300 bg-gradient-to-br from-cyan-500/5 to-purple-600/5">
-                <input
-                  type="file"
-                  accept=".pdf,.docx,.doc"
-                  onChange={handleFileUpload("syllabus")}
-                  className="hidden"
-                  id="syllabus-upload"
-                />
-                <label htmlFor="syllabus-upload" className="cursor-pointer">
-                  <div className="text-center">
-                    <div className="bg-cyan-500/20 w-12 h-12 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                      <Upload className="h-7 w-7 sm:h-8 sm:w-8 text-cyan-400" />
-                    </div>
-                    <div className="mt-4">
-                      <p className="text-sm sm:text-lg text-white font-semibold mb-2">
-                        Click to upload or drag and drop
-                      </p>
-                      <p className="text-xs sm:text-sm text-gray-400 leading-relaxed">
-                        PDF, DOCX up to 10MB • Intelligent content analysis
-                      </p>
-                    </div>
-                  </div>
+          {/* Strictness */}
+          <fieldset>
+            <legend className="text-xl sm:text-2xl font-bold font-[Kalam] mb-3">
+              4. Evaluation strictness
+            </legend>
+            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 sm:gap-4">
+              {strictnessOptions.map((option) => (
+                <label
+                  key={option.value}
+                  htmlFor={`strictness-${option.value}`}
+                  className="option-sketch"
+                  data-selected={strictness === option.value}
+                >
+                  <input
+                    type="radio"
+                    id={`strictness-${option.value}`}
+                    name="strictness"
+                    value={option.value}
+                    checked={strictness === option.value}
+                    onChange={(e) => setStrictness(e.target.value)}
+                    className="sr-only"
+                  />
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="text-xl font-bold font-[Kalam]">
+                      {option.label}
+                    </span>
+                    {strictness === option.value && (
+                      <CheckCircle className="h-5 w-5" aria-hidden="true" />
+                    )}
+                  </span>
+                  <span className="block text-base text-[#4a4a4a]">
+                    {option.description}
+                  </span>
                 </label>
-              </div>
-              {syllabusFile && (
-                <div className="mt-4 flex items-start sm:items-center p-4 bg-green-500/10 border border-green-400/30 rounded-xl">
-                  <CheckCircle className="h-6 w-6 text-green-400 mr-3" />
-                  <div>
-                    <div className="text-white font-semibold break-all">
-                      {syllabusFile.name}
-                    </div>
-                    <div className="text-green-300 text-sm">
-                      Syllabus uploaded successfully
-                    </div>
-                  </div>
-                </div>
-              )}
+              ))}
             </div>
+          </fieldset>
 
-            {/* Question Papers Upload */}
-            <div>
-              <label className="block text-base sm:text-lg font-bold text-white mb-4">
-                Upload Sample Question Papers{" "}
-                <span className="text-red-400">*</span>
-              </label>
-              <div className="border-2 border-dashed border-purple-400/30 rounded-2xl p-4 sm:p-8 hover:border-purple-400/60 transition-all duration-300 bg-gradient-to-br from-purple-500/5 to-cyan-600/5">
-                <input
-                  type="file"
-                  accept=".pdf,.docx,.doc"
-                  onChange={handleFileUpload("question")}
-                  className="hidden"
-                  id="question-upload"
-                />
-                <label htmlFor="question-upload" className="cursor-pointer">
-                  <div className="text-center">
-                    <div className="bg-purple-500/20 w-12 h-12 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                      <Upload className="h-7 w-7 sm:h-8 sm:w-8 text-purple-400" />
-                    </div>
-                    <div className="mt-4">
-                      <p className="text-sm sm:text-lg text-white font-semibold mb-2">
-                        Click to upload or drag and drop
-                      </p>
-                      <p className="text-xs sm:text-sm text-gray-400 leading-relaxed">
-                        PDF, DOCX up to 10MB • Pattern recognition enabled
-                      </p>
-                    </div>
-                  </div>
-                </label>
-              </div>
-              {questionFile && (
-                <div className="mt-4 flex items-start sm:items-center p-4 bg-green-500/10 border border-green-400/30 rounded-xl">
-                  <CheckCircle className="h-6 w-6 text-green-400 mr-3" />
-                  <div>
-                    <div className="text-white font-semibold break-all">
-                      {questionFile.name}
-                    </div>
-                    <div className="text-green-300 text-sm">
-                      Question papers uploaded successfully
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Reference Links */}
-            <div>
-              <label className="block text-base sm:text-lg font-bold text-white mb-4">
-                Reference Website Links (Optional)
-              </label>
-              <div className="relative bg-white/5 rounded-2xl border border-white/10">
-                <Link2 className="absolute left-4 top-4 h-5 w-5 sm:h-6 sm:w-6 text-cyan-400" />
-                <textarea
-                  value={referenceLinks}
-                  onChange={(e) => setReferenceLinks(e.target.value)}
-                  placeholder="Enter website URLs for enhanced AI context (one per line)
-Example: https://example.com/reference-material"
-                  rows={4}
-                  className="w-full pl-11 sm:pl-12 pr-4 py-4 bg-transparent text-sm sm:text-base text-white placeholder-gray-400 border-0 focus:ring-2 focus:ring-cyan-500/50 rounded-2xl resize-none leading-relaxed"
-                />
-              </div>
-            </div>
-
-            {/* Strictness Selection */}
-            <div>
-              <label className="block text-base sm:text-lg font-bold text-white mb-6">
-                AI Evaluation Strictness Level
-              </label>
-              <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                {[
-                  {
-                    value: "easy",
-                    label: "Easy",
-                    description: "Lenient & encouraging",
-                    color: "green",
-                  },
-                  {
-                    value: "medium",
-                    label: "Medium",
-                    description: "Balanced approach",
-                    color: "blue",
-                  },
-                  {
-                    value: "hard",
-                    label: "Hard",
-                    description: "Strict evaluation",
-                    color: "orange",
-                  },
-                  {
-                    value: "very-strict",
-                    label: "Very Strict",
-                    description: "Maximum rigor",
-                    color: "red",
-                  },
-                ].map((option) => (
-                  <div key={option.value}>
-                    <input
-                      type="radio"
-                      id={option.value}
-                      name="strictness"
-                      value={option.value}
-                      checked={strictness === option.value}
-                      onChange={(e) => setStrictness(e.target.value)}
-                      className="hidden"
-                    />
-                    <label
-                      htmlFor={option.value}
-                      className={`block p-4 sm:p-6 rounded-2xl border-2 cursor-pointer transition-all duration-300 ${
-                        strictness === option.value
-                          ? `border-${option.color}-400 bg-${option.color}-500/10 shadow-lg transform scale-105`
-                          : "border-white/20 bg-white/5 hover:border-white/30 hover:bg-white/10"
-                      }`}
-                    >
-                      <div className="text-base sm:text-lg font-bold text-white mb-2">
-                        {option.label}
-                      </div>
-                      <div className="text-xs sm:text-sm text-gray-400 leading-relaxed">
-                        {option.description}
-                      </div>
-                    </label>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex flex-col gap-4 mt-10 sm:mt-12 pt-6 sm:pt-8 border-t border-white/10 md:flex-row md:justify-between md:items-center">
+          {/* Actions */}
+          <div className="pt-6 border-t-[3px] border-dashed border-[#2d2d2d]/30 flex flex-col-reverse gap-4 md:flex-row md:justify-between md:items-center">
             <ConfirmDiscardLink
               to="/"
-              className="hidden md:inline-flex items-center px-8 py-4 border-2 border-white/20 text-white rounded-2xl hover:bg-white/10 transition-all duration-300 font-semibold"
+              className="btn-sketch-secondary w-full md:w-auto"
             >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Home
+              <ArrowLeft className="h-4 w-4 mr-2" aria-hidden="true" />
+              Back to home
             </ConfirmDiscardLink>
 
-            <button
-              onClick={handleProceed}
-              disabled={!isFormValid}
-              className={`group inline-flex w-full items-center justify-center px-6 sm:px-10 py-4 rounded-2xl font-bold text-base sm:text-lg transition-all duration-300 md:w-auto ${
-                isFormValid
-                  ? "bg-gradient-to-r from-cyan-500 to-purple-600 text-white hover:from-cyan-400 hover:to-purple-500 shadow-2xl hover:shadow-cyan-500/30 transform hover:scale-105"
-                  : "bg-gray-600 text-gray-400 cursor-not-allowed"
-              }`}
-            >
-              Proceed to Phase 2
-              <ArrowRight className="h-5 w-5 ml-3 group-hover:translate-x-1 transition-transform" />
-            </button>
+            <div className="flex flex-col items-stretch md:items-end gap-2">
+              <button
+                type="button"
+                onClick={handleProceed}
+                disabled={!isFormValid}
+                aria-describedby={!isFormValid ? "proceed-hint" : undefined}
+                className="btn-sketch w-full md:w-auto"
+              >
+                Continue to Phase 2
+                <ArrowRight className="h-5 w-5 ml-3" aria-hidden="true" />
+              </button>
+              {!isFormValid && (
+                <p
+                  id="proceed-hint"
+                  className="text-base text-center md:text-right"
+                >
+                  <FileText
+                    className="inline h-4 w-4 mr-1"
+                    aria-hidden="true"
+                  />
+                  Add {missing.join(" and ")} to continue.
+                </p>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      </main>
+
+      <WorkflowFooter />
     </div>
   );
 };

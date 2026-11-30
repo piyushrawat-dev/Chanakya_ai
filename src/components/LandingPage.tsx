@@ -6,6 +6,7 @@ import { SketchyUnderline } from "./SketchyUnderline";
 import { CountUp } from "./CountUp";
 import TextAnimation from "./ui/scroll-text";
 import { SpotlightTestimonial } from "./spotlight-testimonial";
+import AuthNavControls from "./AuthNavControls";
 import chanakyaLogo from "../assets/chanakya-logo.png";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
@@ -270,6 +271,7 @@ const LandingPage = () => {
               >
                 Market
               </a>
+              <AuthNavControls />
             </div>
           </div>
         </div>
@@ -345,6 +347,7 @@ const LandingPage = () => {
               >
                 <span className="wavy-underline-hover" data-text="Market">Market</span>
               </a>
+              <AuthNavControls />
             </div>
           </div>
         </div>
@@ -358,17 +361,17 @@ const LandingPage = () => {
           HERO SECTION
          ═══════════════════════════════════════════ */}
       <section className="section-sketch overflow-hidden hero-section">
-        <div className="max-w-6xl mx-auto px-6 py-12 md:py-20">
+        <div className="hero-inner max-w-6xl w-full mx-auto px-6 py-6 md:py-8">
           <div className="md:grid md:grid-cols-2 md:gap-12 items-center">
             {/* Left: text */}
-            <div className="text-center md:text-left mb-12 md:mb-0">
-              <div className="sticky-tag mb-6 hero-elem">
+            <div className="text-center md:text-left mb-8 md:mb-0">
+              <div className="sticky-tag mb-4 hero-elem">
                 <Zap className="inline h-4 w-4 mr-1" strokeWidth={3} />
                 Revolutionary AI Technology
               </div>
 
               <h1
-                className="text-4xl md:text-6xl mb-6 leading-tight hero-elem"
+                className="hero-title text-4xl md:text-5xl lg:text-6xl mb-4 leading-tight hero-elem"
                 style={{ fontFamily: "'Kalam', cursive" }}
               >
                 Chanakya AI
@@ -385,7 +388,7 @@ const LandingPage = () => {
               </h1>
 
               <p
-                className="text-xl md:text-2xl mb-4 hero-elem"
+                className="text-xl md:text-2xl mb-3 hero-elem"
                 style={{ color: "#2d2d2d" }}
               >
                 The Future of{" "}
@@ -399,7 +402,7 @@ const LandingPage = () => {
                 />
               </p>
 
-              <div className="mb-8 hero-elem">
+              <div className="mb-5 hero-elem">
                 <TextAnimation
                   as="p"
                   text="Revolutionary AI-powered platform that transforms subjective answer evaluation from weeks to hours, eliminates human bias, and delivers consistent, fair grading at unprecedented scale."
@@ -422,13 +425,13 @@ const LandingPage = () => {
                   to="/workflow/phase1"
                   className="btn-sketch text-lg md:text-xl px-8 py-4"
                 >
-                  Experience the Demo
+                  Get Started
                   <ArrowRight className="ml-3 h-6 w-6" strokeWidth={2.5} />
                 </Link>
               </div>
 
               {/* Hand-drawn arrow pointing to CTA (desktop only) */}
-              <div className="hidden md:block mt-4 ml-16 hero-elem">
+              <div className="hero-arrow hidden md:block mt-2 ml-16 hero-elem">
                 <svg width="120" height="40" viewBox="0 0 120 40" fill="none" className="inline-block align-middle">
                   <path
                     d="M100 25 C 70 30, 40 20, 15 5"
@@ -521,7 +524,7 @@ const LandingPage = () => {
           </div>
 
           {/* Stats row */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-16 max-w-4xl mx-auto">
+          <div className="hero-stats grid grid-cols-4 gap-3 md:gap-6 mt-6 md:mt-8 max-w-4xl mx-auto">
             {[
               { value: "95%", label: "Faster Evaluation", shape: wobblyCircle1 },
               { value: "100%", label: "Bias-Free Grading", shape: wobblyCircle2 },
@@ -530,7 +533,7 @@ const LandingPage = () => {
             ].map((stat, i) => (
               <div key={i} className="flex flex-col items-center">
                 <div
-                  className="stat-bubble"
+                  className="stat-bubble hero-stat-bubble"
                   style={{
                     ...stat.shape,
                     transform: `rotate(${i % 2 === 0 ? -2 : 2}deg)`,
@@ -985,7 +988,7 @@ const LandingPage = () => {
                 to="/workflow/phase1"
                 className="btn-sketch text-lg md:text-xl px-8 py-4"
               >
-                Experience the Demo
+                Get Started
                 <ArrowRight className="ml-3 h-6 w-6" strokeWidth={2.5} />
               </Link>
               <a
@@ -1107,3 +1110,5 @@ const LandingPage = () => {
 };
 
 export default LandingPage;
+
+

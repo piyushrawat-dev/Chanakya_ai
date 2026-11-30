@@ -1,294 +1,238 @@
-import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import ConfirmDiscardLink from "./ConfirmDiscardLink";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import WorkflowHeader from "./WorkflowHeader";
 import WorkflowProgress from "./WorkflowProgress";
+import WorkflowFooter from "./WorkflowFooter";
+import { useWorkflowContext } from "../context/WorkflowContext";
 import {
-  Brain,
-  ArrowLeft,
   ArrowRight,
   Zap,
   Database,
-  Cpu,
+  Brain,
   CheckCircle,
   BarChart3,
   FileText,
-  Clock,
+  Loader2,
 } from "lucide-react";
+
+const evaluationSteps = [
+  {
+    title: "Loading your syllabus",
+    description: "Indexing the syllabus and reference materials",
+    icon: Database,
+  },
+  {
+    title: "Reading handwriting (OCR)",
+    description: "Converting handwritten answers to digital text",
+    icon: FileText,
+  },
+  {
+    title: "Matching answers to your syllabus",
+    description: "Comparing each answer with the relevant syllabus topics",
+    icon: Brain,
+  },
+  {
+    title: "Scoring against marking scheme",
+    description: "Awarding marks and writing question-level feedback",
+    icon: Zap,
+  },
+  {
+    title: "Compiling your report",
+    description: "Building scores, analytics and the downloadable report",
+    icon: BarChart3,
+  },
+];
+
+const RADIUS = 45;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 const Phase4AIEvaluation = () => {
   const navigate = useNavigate();
-  const [currentStep, setCurrentStep] = useState(0);
   const [progress, setProgress] = useState(0);
-  const [isComplete, setIsComplete] = useState(false);
+  const { phase1SyllabusFile, phase2AnswerFiles } = useWorkflowContext();
+  const sheetCount = Math.max(phase2AnswerFiles.length, 1);
 
-  const evaluationSteps = [
-    {
-      title: "Knowledge Retrieval",
-      description: "Fetching relevant syllabus and reference materials",
-      icon: Database,
-      color: "cyan",
-      duration: 2000,
-    },
-    {
-      title: "OCR Processing",
-      description: "Converting handwritten answers to digital text",
-      icon: FileText,
-      color: "purple",
-      duration: 3000,
-    },
-    {
-      title: "Context Analysis",
-      description: "Analyzing answers against knowledge base",
-      icon: Brain,
-      color: "blue",
-      duration: 4000,
-    },
-    {
-      title: "RAG Generation",
-      description: "Generating scores and detailed feedback",
-      icon: Zap,
-      color: "green",
-      duration: 3000,
-    },
-    {
-      title: "Results Compilation",
-      description: "Preparing comprehensive evaluation report",
-      icon: BarChart3,
-      color: "amber",
-      duration: 2000,
-    },
-  ];
-
+  // Progress advances 1% every 140ms, about 14 seconds in total.
   useEffect(() => {
-    const timer = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          setIsComplete(true);
-          clearInterval(timer);
-          return 100;
-        }
-        return prev + 1;
-      });
-    }, 140); // Total time: ~14 seconds
+    if (progress >= 100) return;
+    const timer = setTimeout(() => setProgress((p) => Math.min(p + 1, 100)), 140);
+    return () => clearTimeout(timer);
+  }, [progress]);
 
-    return () => clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    const stepTimer = setInterval(() => {
-      setCurrentStep((prev) => {
-        if (prev < evaluationSteps.length - 1) {
-          return prev + 1;
-        }
-        clearInterval(stepTimer);
-        return prev;
-      });
-    }, 2800);
-
-    return () => clearInterval(stepTimer);
-  }, []);
-
-  const handleViewResults = () => {
-    navigate("/workflow/phase5");
-  };
+  const isComplete = progress >= 100;
+  const currentStep = isComplete
+    ? evaluationSteps.length
+    : Math.min(
+        Math.floor(progress / (100 / evaluationSteps.length)),
+        evaluationSteps.length - 1,
+      );
+  const active = evaluationSteps[Math.min(currentStep, evaluationSteps.length - 1)];
+  const ActiveIcon = active.icon;
+  const currentSheet = isComplete
+    ? sheetCount
+    : Math.min(Math.floor((progress / 100) * sheetCount) + 1, sheetCount);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <div className="min-h-screen flex flex-col overflow-x-hidden">
       <WorkflowHeader
         backLink={{ to: "/workflow/phase3", label: "Back to Phase 3" }}
       />
-      <WorkflowProgress currentStep={4} progress={progress} />
+      <WorkflowProgress currentStep={4} />
 
-      {/* Content */}
-      <div className="max-w-3xl sm:max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
-        <div className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-5 sm:p-8">
-          <div className="text-center mb-6 sm:mb-8">
-            <div className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-blue-500/20 to-indigo-500/20 rounded-full border border-blue-400/30 mb-6">
-              <Cpu className="h-4 w-4 text-blue-400 mr-2 animate-spin" />
-              <span className="text-blue-300 text-sm font-medium">
-                RAG Processing Active
-              </span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent mb-4">
-              Phase 4: AI Evaluation
-            </h1>
-            <p className="text-base sm:text-xl text-gray-300 max-w-3xl mx-auto">
-              🧠 Advanced RAG technology is analyzing your answer sheets with
-              unprecedented accuracy and intelligence
-            </p>
-          </div>
+      <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+        <div className="text-center mb-8">
+          <span className="sticky-tag mb-4">Phase 4 of 5</span>
+          <h1 className="text-3xl sm:text-5xl mb-3">
+            <span className="wavy-underline">AI Evaluation</span>
+          </h1>
+          <p className="text-lg sm:text-xl max-w-2xl mx-auto">
+            {isComplete
+              ? "All done. Your results are ready."
+              : `Evaluating ${sheetCount} answer sheet${sheetCount !== 1 ? "s" : ""}${phase1SyllabusFile ? ` against ${phase1SyllabusFile.name}` : ""}.`}
+          </p>
+        </div>
 
-          {/* Progress Circle */}
-          <div className="flex justify-center mb-8 sm:mb-12 px-4">
-            <div className="relative w-28 h-28 sm:w-40 sm:h-40">
+        <div className="panel-sketch decoration-tape space-y-8">
+          {/* Progress ring */}
+          <div className="flex justify-center">
+            <div
+              className="relative w-36 h-36 sm:w-44 sm:h-44"
+              role="progressbar"
+              aria-label="Evaluation progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={progress}
+            >
               <svg
-                className="w-28 h-28 sm:w-40 sm:h-40 transform -rotate-90"
+                className="w-full h-full -rotate-90"
                 viewBox="0 0 100 100"
+                aria-hidden="true"
               >
                 <circle
                   cx="50"
                   cy="50"
-                  r="45"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  fill="none"
-                  className="text-white/10"
+                  r={RADIUS}
+                  fill="#fff"
+                  stroke="#2d2d2d"
+                  strokeOpacity="0.2"
+                  strokeWidth="7"
+                  strokeDasharray="2 4"
                 />
                 <circle
                   cx="50"
                   cy="50"
-                  r="45"
-                  stroke="currentColor"
-                  strokeWidth="3"
+                  r={RADIUS}
                   fill="none"
-                  strokeDasharray={`${2 * Math.PI * 45}`}
-                  strokeDashoffset={`${2 * Math.PI * 45 * (1 - progress / 100)}`}
-                  className="text-blue-400 transition-all duration-300"
+                  stroke="#ff4d4d"
+                  strokeWidth="7"
                   strokeLinecap="round"
+                  strokeDasharray={CIRCUMFERENCE}
+                  strokeDashoffset={CIRCUMFERENCE * (1 - progress / 100)}
+                  style={{ transition: "stroke-dashoffset 200ms linear" }}
                 />
               </svg>
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="text-center">
-                  <div className="text-2xl sm:text-3xl font-bold text-white mb-1">
-                    {progress}%
-                  </div>
-                  <div className="text-xs sm:text-sm text-gray-400">
-                    Processing
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Current Step Display */}
-          <div className="bg-gradient-to-r from-blue-500/10 to-indigo-600/10 backdrop-blur-sm rounded-2xl p-5 sm:p-8 border border-blue-400/20 mb-6 sm:mb-8">
-            <div className="flex items-center mb-4">
-              {React.createElement(
-                evaluationSteps[currentStep]?.icon || Brain,
-                {
-                  className: `h-7 w-7 sm:h-8 sm:w-8 text-${evaluationSteps[currentStep]?.color || "blue"}-400 animate-pulse`,
-                },
-              )}
-              <h2 className="text-xl sm:text-2xl font-bold text-white ml-4">
-                {evaluationSteps[currentStep]?.title || "Processing..."}
-              </h2>
-            </div>
-            <p className="text-sm sm:text-lg text-gray-300">
-              {evaluationSteps[currentStep]?.description ||
-                "AI is working on your evaluation..."}
-            </p>
-          </div>
-
-          {/* Processing Steps */}
-          <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
-            <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-8">
-              {evaluationSteps.map((step, index) => {
-                const isActive = index === currentStep;
-                const isCompleted = index < currentStep;
-                const IconComponent = step.icon;
-                const color = step.color;
-
-                const containerClass =
-                  "flex flex-col gap-4 sm:flex-row sm:items-center p-4 sm:p-6 rounded-2xl border transition-all duration-500 " +
-                  (isActive
-                    ? `bg-${color}-500/10 border-${color}-400/30`
-                    : isCompleted
-                      ? "bg-green-500/10 border-green-400/30"
-                      : "bg-white/5 border-white/10");
-
-                const badgeClass =
-                  "p-3 rounded-xl sm:mr-6 w-fit " +
-                  (isActive
-                    ? `bg-${color}-500/20`
-                    : isCompleted
-                      ? "bg-green-500/20"
-                      : "bg-white/10");
-
-                return (
-                  <div key={index} className={containerClass}>
-                    <div className={badgeClass}>
-                      {isCompleted ? (
-                        <CheckCircle className="h-5 w-5 sm:h-6 sm:w-6 text-green-400" />
-                      ) : (
-                        <IconComponent
-                          className={`h-5 w-5 sm:h-6 sm:w-6 ${isActive ? `text-${color}-400 ${index === currentStep ? "animate-pulse" : ""}` : "text-gray-400"}`}
-                        />
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3
-                        className={`text-lg font-bold ${isActive || isCompleted ? "text-white" : "text-gray-400"}`}
-                      >
-                        {step.title}
-                      </h3>
-                      <p
-                        className={`text-sm ${isActive || isCompleted ? "text-gray-300" : "text-gray-500"}`}
-                      >
-                        {step.description}
-                      </p>
-                    </div>
-                    {isActive && (
-                      <div className="flex items-center text-blue-400 self-start sm:self-auto">
-                        <Clock className="h-5 w-5 mr-2 animate-spin" />
-                        <span className="text-sm font-medium">
-                          Processing...
-                        </span>
-                      </div>
-                    )}
-                    {isCompleted && (
-                      <div className="flex items-center text-green-400 self-start sm:self-auto">
-                        <span className="text-sm font-medium">Complete</span>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Completion Message */}
-          {isComplete && (
-            <div className="bg-gradient-to-r from-green-500/10 to-cyan-500/10 backdrop-blur-sm rounded-2xl p-5 sm:p-8 border border-green-400/30 text-center">
-              <div className="bg-green-500/20 w-16 h-16 sm:w-20 sm:h-20 rounded-full flex items-center justify-center mx-auto mb-5 sm:mb-6">
-                <CheckCircle className="h-8 w-8 sm:h-10 sm:w-10 text-green-400" />
-              </div>
-              <h3 className="text-2xl sm:text-3xl font-bold text-green-400 mb-4">
-                🎉 AI Evaluation Complete!
-              </h3>
-              <p className="text-base sm:text-xl text-green-200 mb-6 sm:mb-8 max-w-2xl mx-auto">
-                Revolutionary RAG technology has successfully analyzed all
-                answer sheets. Comprehensive results with detailed feedback are
-                now ready for review.
-              </p>
-              <button
-                onClick={handleViewResults}
-                className="group inline-flex items-center justify-center px-6 sm:px-12 py-4 bg-gradient-to-r from-green-500 to-cyan-600 text-white font-bold text-base sm:text-xl rounded-2xl hover:from-green-400 hover:to-cyan-500 transition-all duration-300 shadow-2xl hover:shadow-green-500/30 transform hover:scale-105 w-full sm:w-auto"
-              >
-                🚀 View Results & Analytics
-                <ArrowRight className="h-5 w-5 sm:h-6 sm:w-6 ml-3 group-hover:translate-x-1 transition-transform" />
-              </button>
-            </div>
-          )}
-
-          {/* Processing Info */}
-          {!isComplete && (
-            <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 backdrop-blur-sm rounded-2xl p-5 sm:p-6 border border-amber-400/20 text-center">
-              <div className="flex items-center justify-center mb-4">
-                <Zap className="h-5 w-5 sm:h-6 sm:w-6 text-amber-400 mr-3 animate-pulse" />
-                <span className="text-amber-300 font-semibold text-sm sm:text-base">
-                  AI Processing in Progress
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-3xl sm:text-4xl font-bold font-[Kalam]">
+                  {progress}%
+                </span>
+                <span className="text-base">
+                  {isComplete ? "Complete" : `Sheet ${currentSheet} of ${sheetCount}`}
                 </span>
               </div>
-              <p className="text-sm sm:text-base text-gray-300">
-                Please wait while our advanced RAG system evaluates your answer
-                sheets. This process typically takes 10-15 seconds for optimal
-                accuracy.
+            </div>
+          </div>
+
+          {/* Current step */}
+          {!isComplete && (
+            <div className="card-postit-flat" aria-live="polite">
+              <div className="flex items-center gap-3 mb-1">
+                <ActiveIcon className="h-7 w-7" aria-hidden="true" />
+                <h2 className="text-xl sm:text-2xl">{active.title}</h2>
+              </div>
+              <p className="text-lg">{active.description}</p>
+              <p className="text-base mt-1 text-[#4a4a4a]">
+                Sheet {currentSheet} of {sheetCount}
+                {phase2AnswerFiles[currentSheet - 1]
+                  ? `: ${phase2AnswerFiles[currentSheet - 1].name}`
+                  : ""}
               </p>
             </div>
           )}
+
+          {/* Steps */}
+          <ol className="space-y-3">
+            {evaluationSteps.map((step, index) => {
+              const done = index < currentStep;
+              const current = index === currentStep;
+              const Icon = step.icon;
+              return (
+                <li
+                  key={step.title}
+                  aria-current={current ? "step" : undefined}
+                  className={`panel-sketch-flat flex items-center gap-3 ${
+                    current ? "!bg-[#fff9c4]" : done ? "!bg-[#e4f5dc]" : "opacity-70"
+                  }`}
+                >
+                  <span className="icon-circle !w-11 !h-11 shrink-0 !bg-white">
+                    {done ? (
+                      <CheckCircle className="h-5 w-5" aria-hidden="true" />
+                    ) : (
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    )}
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-lg">{step.title}</h3>
+                    <p className="text-base text-[#4a4a4a]">
+                      {step.description}
+                    </p>
+                  </div>
+                  {current && (
+                    <span className="badge-sketch badge-warn shrink-0">
+                      <Loader2
+                        className="h-4 w-4 animate-spin"
+                        aria-hidden="true"
+                      />
+                      Working
+                    </span>
+                  )}
+                  {done && (
+                    <span className="badge-sketch badge-ok shrink-0">Done</span>
+                  )}
+                  {!done && !current && (
+                    <span className="badge-sketch shrink-0">Waiting</span>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+
+          {isComplete ? (
+            <div className="notice-sketch notice-ok flex-col items-center text-center">
+              <CheckCircle className="h-10 w-10" aria-hidden="true" />
+              <h2 className="text-2xl">Evaluation complete!</h2>
+              <p className="text-lg max-w-xl">
+                All {sheetCount} answer sheet{sheetCount !== 1 ? "s" : ""} evaluated.
+                Scores, feedback and class analytics are ready.
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate("/workflow/phase5")}
+                className="btn-sketch w-full sm:w-auto mt-2"
+              >
+                View results
+                <ArrowRight className="h-5 w-5 ml-3" aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            <p className="text-center text-base" role="status">
+              Please keep this page open. The results button appears when
+              processing finishes.
+            </p>
+          )}
         </div>
-      </div>
+      </main>
+
+      <WorkflowFooter />
     </div>
   );
 };

@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import { useAuth } from "./AuthContext";
 
 type WorkflowContextValue = {
   // Phase 1
@@ -44,6 +45,18 @@ export const WorkflowProvider = ({
     setPhase2AnswerFiles([]);
   };
 
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
+  const prevUserId = useRef<string | null>(userId);
+  useEffect(() => {
+    // Clear uploaded files when the user signs out or switches accounts.
+    if (prevUserId.current !== null && prevUserId.current !== userId) {
+      resetWorkflow();
+    }
+    prevUserId.current = userId;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
+
   return (
     <WorkflowContext.Provider
       value={{
@@ -76,3 +89,5 @@ export const useWorkflowContext = () => {
 
   return context;
 };
+
+

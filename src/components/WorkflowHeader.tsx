@@ -1,7 +1,9 @@
 import React from "react";
-import { Brain, ArrowLeft } from "lucide-react";
-import ConfirmDiscardLink from "./ConfirmDiscardLink";
+import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
+import ConfirmDiscardLink from "./ConfirmDiscardLink";
+import AuthNavControls from "./AuthNavControls";
+import chanakyaLogo from "../assets/chanakya-logo.png";
 
 type Props = {
   backLink?: {
@@ -12,37 +14,43 @@ type Props = {
 
 const WorkflowHeader: React.FC<Props> = ({ backLink }) => {
   return (
-    <nav className="relative bg-black/20 backdrop-blur-lg border-b border-white/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between py-4 md:h-20">
-          <ConfirmDiscardLink to="/" className="flex items-center space-x-3">
-            <div className="relative">
-              <Brain className="h-10 w-10 text-cyan-400" />
-              <div className="absolute -top-1 -right-1 w-3 h-3 bg-cyan-400 rounded-full animate-pulse"></div>
-            </div>
-            <div>
-              <span className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
-                Chanakya AI
-              </span>
-              <div className="text-xs text-cyan-300 font-medium">
-                Future of Education
-              </div>
-            </div>
-          </ConfirmDiscardLink>
+    <header className="nav-sketch">
+      <nav
+        aria-label="Workflow"
+        className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-3 py-3 min-h-[5rem]"
+      >
+        <ConfirmDiscardLink
+          to="/"
+          className="nav-wavy-link flex flex-col items-end shrink-0"
+          ariaLabel="Chanakya AI home"
+        >
+          <img
+            src={chanakyaLogo}
+            alt="Chanakya AI"
+            className="h-10 sm:h-12 object-contain"
+          />
+          <span
+            className="text-sm font-bold -mt-2 pr-2 hidden min-[360px]:block"
+            style={{ color: "var(--accent-blue)" }}
+          >
+            Future of Education
+          </span>
+        </ConfirmDiscardLink>
 
+        <div className="flex items-center gap-3 min-w-0">
           {backLink && (
-            <Link
-              to={backLink.to}
-              className="absolute right-4 top-4 md:relative md:right-auto md:top-auto inline-flex items-center px-3 py-2 sm:px-4 sm:py-3 bg-white/5 hover:bg-white/10 text-xs sm:text-sm text-cyan-300 hover:text-cyan-200 rounded-lg transition-all duration-300 font-medium border border-white/10 hover:border-white/20"
-            >
-              <ArrowLeft className="h-3 w-3 sm:h-4 sm:w-4 mr-2" />
+            <Link to={backLink.to} className="btn-sketch-secondary btn-sm">
+              <ArrowLeft className="h-4 w-4 mr-2" aria-hidden="true" />
               {backLink.label}
             </Link>
           )}
+          <AuthNavControls />
         </div>
-      </div>
-    </nav>
+      </nav>
+    </header>
   );
 };
 
 export default WorkflowHeader;
+
+

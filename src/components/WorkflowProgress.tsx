@@ -1,8 +1,8 @@
 import React from "react";
+import { Check } from "lucide-react";
 
 type Props = {
   currentStep: number; // 1-based
-  progress?: number; // 0-100 optional for active processing
 };
 
 const steps = [
@@ -13,39 +13,53 @@ const steps = [
   "Results",
 ];
 
-const WorkflowProgress: React.FC<Props> = ({ currentStep, progress = 0 }) => {
+const WorkflowProgress: React.FC<Props> = ({ currentStep }) => {
   return (
-    <div className="bg-black/20 backdrop-blur-lg border-b border-white/10">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
-        <div className="flex items-center justify-between gap-2 sm:gap-6">
+    <div className="border-b-2 border-dashed border-[#2d2d2d]/40 bg-white/60">
+      <nav
+        aria-label="Workflow progress"
+        className="max-w-4xl mx-auto px-2 sm:px-6 py-4"
+      >
+        <p className="sr-only">
+          Step {currentStep} of {steps.length}: {steps[currentStep - 1]}
+        </p>
+        <ol className="stepper-sketch">
           {steps.map((label, idx) => {
             const step = idx + 1;
-            const completed = step < currentStep;
-            const active = step === currentStep;
+            const state =
+              step < currentStep
+                ? "done"
+                : step === currentStep
+                  ? "current"
+                  : "upcoming";
             return (
-              <React.Fragment key={label}>
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full text-sm font-bold shadow-lg ${completed ? "bg-green-500 text-white" : active ? "bg-gradient-to-r from-cyan-500 to-purple-600 text-white animate-pulse" : "bg-white/10 text-gray-400"}`}
-                  >
-                    {completed ? "✓" : step}
-                  </div>
-                  <div className="hidden sm:block text-xs sm:text-sm font-bold text-white/90 w-36">
-                    {label}
-                  </div>
-                </div>
-                {step < steps.length && (
-                  // Keep connector spacing on desktop, but hide on mobile so all numbers fit
-                  <div
-                    className="hidden sm:block flex-1 mx-4 h-3"
-                    aria-hidden="true"
-                  />
-                )}
-              </React.Fragment>
+              <li
+                key={label}
+                data-state={state}
+                aria-current={state === "current" ? "step" : undefined}
+              >
+                <span className="step-dot">
+                  {state === "done" ? (
+                    <Check className="h-5 w-5" strokeWidth={3} aria-hidden="true" />
+                  ) : (
+                    step
+                  )}
+                </span>
+                <span className="step-label">
+                  {label}
+                  <span className="sr-only">
+                    {state === "done"
+                      ? " (completed)"
+                      : state === "current"
+                        ? " (current)"
+                        : " (upcoming)"}
+                  </span>
+                </span>
+              </li>
             );
           })}
-        </div>
-      </div>
+        </ol>
+      </nav>
     </div>
   );
 };
